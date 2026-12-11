@@ -23,19 +23,25 @@ const DoAtHotelCard: React.FC<DoAtHotelProps> = ({
         modules={[Autoplay, EffectFade]}
         loop={true}
         effect="fade"
-        // crossFade={true}
         fadeEffect={{
           crossFade: true,
         }}
-        autoplay={{ delay: (index * 100) + 1000, disableOnInteraction: false }}
-        // speed={1000}
+        autoplay={{ delay: 3500 + index * 500, disableOnInteraction: false }}
+        speed={1200}
+        allowTouchMove={false}
         slidesPerView={1}
         classNameSwiper="w-full"
         classNameSwiperSlide="w-full"
       >
         {(image) => (
           <div className="relative md:aspect-[4/1.5] aspect-[4/3.08] w-full">
-            <Image src={image} alt={title} fill className="object-cover" />
+            <Image
+              src={image}
+              alt={title}
+              fill
+              sizes="(min-width: 1280px) 1200px, 100vw"
+              className="object-cover"
+            />
           </div>
         )}
       </SliderSwip>

@@ -26,6 +26,7 @@ const ImageCard: React.FC<ImageCardProps> = ({
                 alt={title}
                 className="w-full h-full object-cover"
                 fill
+                sizes="240px"
               />
             </div>
             {index < images.length - 1 && (

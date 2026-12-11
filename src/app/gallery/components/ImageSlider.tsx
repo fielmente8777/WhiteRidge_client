@@ -1,6 +1,7 @@
 "use client";
 import { Heading, SectionWithContainer } from "@/components";
-import { CloseIcon, NextBtnIcon, PrevBtnIcon } from "@/icons/icons";
+import { NextBtnIcon, PrevBtnIcon } from "@/icons/icons";
+import FullScreenImageViewPopUP from "@/components/FullScreenImageViewPopUP";
 import Image from "next/image";
 
 // Import Swiper React components
@@ -56,13 +57,14 @@ const ImageSlider: React.FC<ImageSliderProps> = ({ items }) => {
                         <div
                           className="w-full aspect-[4/5]  relative"
                           onClick={() =>
-                            handleModal(image, imageArray, item.title)
+                            handleModal(image, item.images, item.title)
                           }
                         >
                           <Image
                             src={image}
                             alt={item.title}
                             fill
+                            sizes="100vw"
                             className="object-cover bg-gradient-to-t from-inherit to-black"
                           />
                         </div>
@@ -88,25 +90,13 @@ const ImageSlider: React.FC<ImageSliderProps> = ({ items }) => {
         </button>
       </div>
       {showModal && (
-        <div className="fixed top-0 left-0 w-full h-full bg-black/90 z-50 flex items-center justify-center">
-          <button
-            onClick={() => setShowModal(false)}
-            className="z-10 rounded-md p-2 absolute top-2 right-2"
-          >
-            <CloseIcon />
-          </button>
-          <div
-            className="aspect-[4/5] w-full relative"
-            onClick={() => setShowModal(false)}
-          >
-            <Image
-              src={selectedImage}
-              alt={title}
-              fill
-              className="object-contain bg-gradient-to-t from-inherit to-black"
-            />
-          </div>
-        </div>
+        <FullScreenImageViewPopUP
+          setShowModal={setShowModal}
+          src={selectedImage}
+          showModal={showModal}
+          imageArray={imageArray}
+          title={title}
+        />
       )}
     </SectionWithContainer>
   );

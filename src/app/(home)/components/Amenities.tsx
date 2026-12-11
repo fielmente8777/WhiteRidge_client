@@ -2,7 +2,7 @@
 import { Heading, Paragraph, SectionWithContainer } from "@/components";
 import { NextIcon, PrevIcon } from "@/icons/icons";
 import Image from "next/image";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface IAmenities {
   title: string;
@@ -16,49 +16,66 @@ interface IAmenities {
   }[];
 }
 
+// Keep in sync with the duration-[600ms] classes below.
+const ANIM_MS = 600;
+// Angle between neighbouring icons on the arc, in degrees.
+const STEP_DEG = 30;
+const EASE = "ease-[cubic-bezier(0.22,1,0.36,1)]";
+
 const Amenities: React.FC<IAmenities> = ({ title, description, items }) => {
-  const positions = [
-    "top-1/2 left-0 -translate-x-1/2 -translate-y-1/2 transition-all duration-700 ease-linear scale-100",
-    "top-[70%] lg:left-4 left-3 -translate-x-1/2 -translate-y-1/2 scale-[0.8] transition-all duration-700 ease-linear",
-    "lg:top-[85%] top-[88%] lg:left-[4rem] left-[3rem] -translate-x-1/2 -translate-y-1/2 scale-[0.7] transition-all duration-700 ease-linear",
-    "lg:top-[95%] top-[98%] left-[4rem] translate-x-1/2 -translate-y-1/2 scale-[0.6] transition-all duration-700 ease-linear",
-    "lg:top-[6%] top-[0.74rem] left-[4.2rem] lg:right-[22.5rem]  translate-x-1/2 -translate-y-1/2 scale-[0.6] transition-all duration-700 ease-linear",
-    "top-[15%] lg:right-[26rem] left-0 translate-x-1/2 -translate-y-1/2 scale-[0.7] transition-all duration-700 ease-linear",
-    "lg:top-[30%] top-[30.5%] lg:-left-[3rem] -left-[2rem] translate-x-1/2 -translate-y-1/2 scale-[0.8] transition-all duration-700 ease-linear",
-  ];
+  const count = items.length;
+  const half = Math.floor(count / 2);
+  // Icons beyond this distance from the active one are faded out. One hidden
+  // slot is kept on each side so the icon that wraps from top to bottom
+  // always does it while invisible.
+  const visibleRange = Math.max(0, Math.min(2, Math.floor((count - 1) / 2) - 1));
 
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [iconPositions, setIconPositions] = useState(
-    items.map((_, index) => positions[index % positions.length])
+  const [current, setCurrent] = useState(0);
+  const busy = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const touchX = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    []
   );
-  const handleNext = () => {
-    if (currentIndex === items.length - 1) {
-      setCurrentIndex(0); // Reset to first item
-      setIconPositions(
-        items.map((_, index) => positions[index % positions.length])
-      );
-    } else if (currentIndex < items.length - 1) {
-      const newPositions = [...iconPositions];
-      newPositions.unshift(newPositions.pop()!); // Rotate positions forward
-      setIconPositions(newPositions);
-      setCurrentIndex((prev) => prev + 1);
-    }
+
+  // Moves one item at a time and ignores clicks while a move is running, so
+  // fast clicking can't leave icons mid-flight or let one cross the arc.
+  const run = useCallback(
+    (dir: 1 | -1, times: number) => {
+      if (busy.current || times <= 0) return;
+      busy.current = true;
+      setCurrent((c) => (c + dir + count) % count);
+      timer.current = setTimeout(() => {
+        busy.current = false;
+        run(dir, times - 1);
+      }, ANIM_MS);
+    },
+    [count]
+  );
+
+  const offsetOf = (index: number) => {
+    let o = (((index - current) % count) + count) % count;
+    if (o > half) o -= count;
+    return o; // 0 = active, positive = upcoming (below), negative = previous (above)
   };
 
-  const handlePrev = () => {
-    if (currentIndex === 0) {
-      setCurrentIndex(items.length - 1); // Reset to last item
-      const newPositions = [...iconPositions];
-      newPositions.push(newPositions.shift()!); // Rotate positions backward
-      setIconPositions(newPositions);
-    }
-    if (currentIndex > 0) {
-      const newPositions = [...iconPositions];
-      newPositions.push(newPositions.shift()!); // Rotate positions backward
-      setIconPositions(newPositions);
-      setCurrentIndex((prev) => prev - 1);
-    }
+  const goTo = (index: number) => {
+    const o = offsetOf(index);
+    if (o !== 0) run(o > 0 ? 1 : -1, Math.abs(o));
   };
+
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (touchX.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchX.current;
+    touchX.current = null;
+    if (Math.abs(dx) > 40) run(dx < 0 ? 1 : -1, 1);
+  };
+
+  const active = items[current];
 
   return (
     <SectionWithContainer sectionClassName="bg-bgClr lg:pb-28">
@@ -72,72 +89,127 @@ const Amenities: React.FC<IAmenities> = ({ title, description, items }) => {
         <Paragraph className="text-center text-white heading3 font-montaga capitalize tracking-wider">
           {description}
         </Paragraph>
+
         <div className="w-full lg:grid grid-cols-2 gap-4 flex flex-col-reverse items-center mt-8">
-          {/* Left Content */}
+          {/* Left: text and controls */}
           <div className="w-full flex-col h-full justify-center flex gap-4">
-            <div className="flex flex-col lg:gap-4 gap-2 min-h-[10rem]">
+            <div
+              key={current}
+              aria-live="polite"
+              className="flex flex-col lg:gap-4 gap-2 min-h-[10rem] animate-fade-up motion-reduce:animate-none"
+            >
               <Heading
-                level={2}
+                level={3}
                 className="text-white capitalize font-montaga text-2xl"
               >
-                {items[currentIndex].title}
+                {active.title}
               </Heading>
-              <Paragraph className="description1 text-white">
-                {items[currentIndex].description}
+              <Paragraph className="description1 text-white/90">
+                {active.description.trim()}
               </Paragraph>
             </div>
             <div className="flex gap-1 items-center">
               <button
-                onClick={handlePrev}
-                className="text-white hover:scale-105 active:scale-95 w-8 aspect-square flex items-center justify-center"
+                type="button"
+                onClick={() => run(-1, 1)}
+                aria-label="Previous amenity"
+                className="text-white hover:scale-110 active:scale-95 transition-transform w-8 aspect-square flex items-center justify-center"
               >
                 <PrevIcon />
               </button>
               <button
-                onClick={handleNext}
-                className="text-white hover:scale-105 w-8 aspect-square active:scale-95 flex items-center justify-center"
+                type="button"
+                onClick={() => run(1, 1)}
+                aria-label="Next amenity"
+                className="text-white hover:scale-110 active:scale-95 transition-transform w-8 aspect-square flex items-center justify-center"
               >
                 <NextIcon />
               </button>
-              <div className="text-white heading4 flex gap-1">
-                <span className="w-3">{currentIndex + 1}</span>/
-                <span className="w-3">{items.length}</span>
+              <div className="text-white heading4 flex gap-1 tabular-nums">
+                <span>{current + 1}</span>/<span>{count}</span>
               </div>
             </div>
           </div>
-          {/* Right Content */}
-          <div className="w-full flex items-center justify-center overflow-hidden ps-16 py-6">
-            {/* Main Image */}
-            <div className="lg:p-11 p-9 relative flex items-center justify-center border-l-2 border-[#A0A0A0] rounded-full">
-              <div className="w-full flex items-center bg-bgClr rounded-full p-1 z-10 justify-center overflow-hidden">
-                <div className="relative flex items-center justify-center lg:w-[400px] lg:h-[400px] w-[240px] h-[240px] aspect-square rounded-full overflow-hidden z-20">
+
+          {/* Right: image with orbiting icons */}
+          <div className="w-full flex items-center justify-center overflow-hidden pl-8 lg:pl-16 py-6">
+            <div
+              className="relative shrink-0 w-[292px] lg:w-[496px] aspect-square [--r:146px] lg:[--r:248px] touch-pan-y"
+              onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+              onTouchEnd={onTouchEnd}
+            >
+              {/* Orbit arc */}
+              <div className="absolute inset-0 rounded-full border-l-2 border-[#A0A0A0]" />
+
+              {/* All images are stacked and cross-faded, so they load once and
+                  switching is instant. `sizes` keeps the files small. */}
+              <div className="absolute inset-[36px] lg:inset-[44px] rounded-full overflow-hidden ring-4 ring-bgClr bg-[#3a2e24]">
+                {items.map((item, index) => (
                   <Image
-                    src={items[currentIndex]?.src}
-                    alt={items[currentIndex]?.title}
+                    key={item.src}
+                    src={item.src}
+                    alt={index === current ? item.title : ""}
+                    aria-hidden={index !== current}
                     fill
-                    className="object-cover"
-                    priority
-                    loading="eager"
+                    sizes="(min-width: 1024px) 400px, 220px"
+                    loading={index === 0 ? "eager" : "lazy"}
+                    className={`object-cover transition-[opacity,transform] duration-[600ms] ${EASE} motion-reduce:transition-none ${
+                      index === current
+                        ? "opacity-100 scale-100"
+                        : "opacity-0 scale-[1.06]"
+                    }`}
                   />
-                </div>
+                ))}
               </div>
-              {/* Rotating Icons */}
-              {items?.map((item, index) => (
-                <div
-                  key={index}
-                  className={`lg:w-16 w-11 border-2 border-white aspect-square absolute ${iconPositions[index]}  flex items-center justify-center rounded-full transition-all duration-700 ease-linear`}
-                  style={{ backgroundColor: item.color }}
-                >
-                  <div className="relative lg:w-8 w-6 aspect-square">
-                    <Image
-                      src={item.icon}
-                      alt={item.title}
-                      fill
-                      className="object-cover"
-                    />
-                  </div>
-                </div>
-              ))}
+
+              {/* Icons. Each one is rotated around the centre and then
+                  counter-rotated, so it travels along the arc and stays upright. */}
+              {items.map((item, index) => {
+                const o = offsetOf(index);
+                const distance = Math.abs(o);
+                const isActive = o === 0;
+                const isVisible = distance <= visibleRange;
+                const angle = -o * STEP_DEG;
+                const scale = isActive ? 1 : isVisible ? 0.78 : 0.5;
+                const opacity = isActive
+                  ? 1
+                  : isVisible
+                    ? 1 - distance * 0.15
+                    : 0;
+
+                return (
+                  <button
+                    key={item.title}
+                    type="button"
+                    tabIndex={isVisible ? 0 : -1}
+                    aria-label={`Show ${item.title}`}
+                    aria-current={isActive}
+                    onClick={() => goTo(index)}
+                    className={`absolute left-1/2 top-1/2 z-10 lg:w-16 w-11 aspect-square rounded-full flex items-center justify-center will-change-transform transition-[transform,opacity,box-shadow] duration-[600ms] ${EASE} motion-reduce:transition-none ${
+                      isActive
+                        ? "border-[3px] border-white shadow-[0_0_0_6px_rgba(214,89,23,0.35)]"
+                        : "border-2 border-white/80 hover:border-white"
+                    } ${isVisible ? "cursor-pointer" : "pointer-events-none"}`}
+                    style={{
+                      backgroundColor: item.color,
+                      opacity,
+                      transform: `translate(-50%, -50%) rotate(${angle}deg) translateX(calc(var(--r) * -1)) rotate(${-angle}deg) scale(${scale})`,
+                    }}
+                  >
+                    <span className="relative lg:w-8 w-6 aspect-square">
+                      <Image
+                        src={item.icon}
+                        alt=""
+                        fill
+                        sizes="32px"
+                        // Tiny PNGs: serve as-is rather than waiting on the optimizer.
+                        unoptimized
+                        className="object-contain"
+                      />
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

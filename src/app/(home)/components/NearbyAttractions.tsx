@@ -8,7 +8,7 @@ import {
   NearByCard2
 } from "@/components";
 import SliderSwip from "@/components/SliderSwip";
-import { Autoplay, Navigation, Pagination } from "swiper/modules";
+import { Autoplay, Navigation } from "swiper/modules";
 import { ButtonNext } from "@/icons/icons";
 
 interface NearbyAttractionsProps {
@@ -51,20 +51,19 @@ const NearbyAttractions: React.FC<NearbyAttractionsProps> = ({
 
 
       <div className="lg:hidden w-full flex items-center justify-center gap-4 lg:max-width max-md:px-2">
-        <button className="button-prev text-white lg:block hidden rotate-180 hover:scale-105 active:scale-95 disabled:text-tertiary">
+        <button aria-label="Previous attraction" className="nearby-prev text-white lg:block hidden rotate-180 hover:scale-105 active:scale-95 disabled:text-tertiary">
           <ButtonNext />
         </button>
         <SliderSwip
           data={images}
-          modules={[Navigation, Pagination, Autoplay]}
+          modules={[Navigation, Autoplay]}
           loop={true}
-          pagination={{ clickable: true, el: ".pagination" }}
           navigation={{
-            nextEl: ".button-next",
-            prevEl: ".button-prev",
+            nextEl: ".nearby-next",
+            prevEl: ".nearby-prev",
           }}
           centeredSlides={true}
-          autoplay={{ delay: 2500 }}
+          autoplay={{ delay: 3500, pauseOnMouseEnter: true }}
           slidesPerView={1.3}
           spaceBetween={15}
           breakpoints={{
@@ -80,7 +79,7 @@ const NearbyAttractions: React.FC<NearbyAttractionsProps> = ({
         >
           {(item) => <NearByCard2 {...item} />}
         </SliderSwip>
-        <button className="button-next text-white lg:block hidden hover:scale-105 active:scale-95 disabled:text-tertiary">
+        <button aria-label="Next attraction" className="nearby-next text-white lg:block hidden hover:scale-105 active:scale-95 disabled:text-tertiary">
           <ButtonNext />
         </button>
       </div>

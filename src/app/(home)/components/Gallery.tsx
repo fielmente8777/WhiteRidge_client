@@ -77,6 +77,7 @@ const Gallery: React.FC<GalleryProps> = ({ title, description, images }) => {
                 alt={title}
                 className="w-full object-cover"
                 fill
+                sizes="(min-width: 1024px) 50vw, 75vw"
               />
               {/* <div className="absolute inset-0 z-10 w-full h-full bg-gradient-to-b from-white/20 to-black/40 to-95%">
                 <Heading

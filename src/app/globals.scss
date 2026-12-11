@@ -224,6 +224,12 @@
 //   }
 // }
 
+// Ease out instead of Swiper's default "ease" for a softer stop.
+.mySwiper > .swiper-wrapper,
+.mySwiper2 > .swiper-wrapper {
+  transition-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
 .roomsSilder {
   .swiper-pagination-fraction {
     width: fit-content;

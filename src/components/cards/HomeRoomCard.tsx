@@ -6,8 +6,14 @@ interface HomeRoomCardProps {
 }
 const HomeRoomCard: React.FC<HomeRoomCardProps> = ({ src, alt }) => {
   return (
-    <div className="w-full relative lg:aspect-[4/2.8] aspect-square">
-      <Image src={src} alt={alt} fill className="object-cover" />
+    <div className="group w-full relative lg:aspect-[4/2.8] aspect-square overflow-hidden">
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes="(min-width: 1024px) 45vw, 80vw"
+        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+      />
       <div className="absolute top-0 h-full bg-gradient-to-t from-black/60 left-0 w-full z-20 flex flex-col items-center justify-end p-4">
         <Heading
           level={3}

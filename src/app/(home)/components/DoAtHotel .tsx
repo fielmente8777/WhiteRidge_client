@@ -46,7 +46,6 @@ const DoAtHotel: React.FC<IDoAtHotelProps> = ({
             <SliderSwip
               data={items}
               modules={[Pagination, Navigation]}
-              autoplay={{ delay: 2500 }}
               pagination={{
                 el: ".custom-swiper-pagination",
                 type: "fraction",
@@ -56,8 +55,8 @@ const DoAtHotel: React.FC<IDoAtHotelProps> = ({
                 },
               }}
               navigation={{
-                nextEl: ".next",
-                prevEl: ".prev",
+                nextEl: ".doathotel-next",
+                prevEl: ".doathotel-prev",
               }}
               slidesPerView={1}
               spaceBetween={16}
@@ -80,13 +79,13 @@ const DoAtHotel: React.FC<IDoAtHotelProps> = ({
             </SliderSwip>
             <div className=" flex items-center gap-4  left-0 bottom-0 absolute px-4 z-10">
               <button
-                className={`text-primary hover:scale-105 active:scale-95 hover:text-tertiary prev p-2 hover:bg-white rounded-full`}
+                className={`text-primary hover:scale-105 active:scale-95 hover:text-tertiary doathotel-prev p-2 hover:bg-white rounded-full`}
               >
                 <PrevIcon />
               </button>
 
               <button
-                className={`text-primary hover:scale-105 active:scale-95 hover:text-tertiary next p-2 hover:bg-white rounded-full`}
+                className={`text-primary hover:scale-105 active:scale-95 hover:text-tertiary doathotel-next p-2 hover:bg-white rounded-full`}
               >
                 <NextIcon />
               </button>

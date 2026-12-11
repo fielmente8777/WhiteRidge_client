@@ -29,19 +29,19 @@ const GuestReviews: React.FC<GuestReviewsProps> = ({
           </Paragraph>
         </div>
         <div className="w-full flex items-center justify-center gap-4 lg:max-width max-md:px-2 reviews">
-          <button className="button-prev text-white lg:block hidden hover:scale-105 active:scale-95 disabled:text-tertiary">
+          <button aria-label="Previous review" className="reviews-prev text-white lg:block hidden hover:scale-105 active:scale-95 disabled:text-tertiary">
             <PrevIcon />
           </button>
           <SliderSwip
             data={data}
             modules={[Navigation, Pagination, Autoplay]}
             loop={true}
-            pagination={{ clickable: true, el: ".pagination" }}
+            pagination={{ clickable: true, el: ".reviews-pagination" }}
             navigation={{
-              nextEl: ".button-next",
-              prevEl: ".button-prev",
+              nextEl: ".reviews-next",
+              prevEl: ".reviews-prev",
             }}
-            autoplay={{ delay: 2500 }}
+            autoplay={{ delay: 4000, pauseOnMouseEnter: true }}
             slidesPerView={1}
             spaceBetween={15}
             breakpoints={{
@@ -57,11 +57,11 @@ const GuestReviews: React.FC<GuestReviewsProps> = ({
           >
             {(item) => <GuestReviewCard {...item} />}
           </SliderSwip>
-          <button className="button-next text-white lg:block hidden hover:scale-105 active:scale-95 disabled:text-tertiary">
+          <button aria-label="Next review" className="reviews-next text-white lg:block hidden hover:scale-105 active:scale-95 disabled:text-tertiary">
             <NextIcon />
           </button>
         </div>
-        <div className="pagination flex items-center justify-center gap-1 -mt-8 "></div>
+        <div className="pagination reviews-pagination flex items-center justify-center gap-1 -mt-8 "></div>
       </div>
     </Section>
   );

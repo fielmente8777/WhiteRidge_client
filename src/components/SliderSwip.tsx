@@ -25,7 +25,12 @@ const SliderSwip = <T,>({
   ...props
 }: Props<T>) => {
   return (
-    <Swiper {...props} className={`${classNameSwiper} mySwiper`}>
+    <Swiper
+      speed={700}
+      grabCursor
+      {...props}
+      className={`${classNameSwiper} mySwiper`}
+    >
       {data.map((item, index) => (
         <SwiperSlide key={index} className={`${classNameSwiperSlide}`}>
           {children(item)}

@@ -10,7 +10,7 @@ const NearByCard2: React.FC<{
   return (
     <div className="flex flex-col items-center justify-center gap-4 shadow-sm">
       <div className="relative aspect-[4/3] w-full">
-        <Image src={src} alt={alt} fill className="object-cover" />
+        <Image src={src} alt={alt} fill sizes="(min-width: 720px) 33vw, 80vw" className="object-cover" />
         <div className="absolute top-0 h-full bg-gradient-to-t from-black/60 left-0 w-full z-20 flex flex-col items-center justify-end p-4">
           <Heading
             level={3}

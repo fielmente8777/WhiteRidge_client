@@ -1,11 +1,11 @@
 "use client";
 
-import { CloseIcon, NextBtnIcon, PrevBtnIcon } from "@/icons/icons";
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
-import { Heading } from "./TextAndInputComponents";
-import { BsFullscreen } from "react-icons/bs";
-import { BsFullscreenExit } from "react-icons/bs";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { BsFullscreen, BsFullscreenExit } from "react-icons/bs";
+import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import { IoClose } from "react-icons/io5";
+
 interface FullScreenImageViewPopUPProps {
   setShowModal: React.Dispatch<React.SetStateAction<boolean>>;
   src: string;
@@ -14,149 +14,224 @@ interface FullScreenImageViewPopUPProps {
   title?: string;
 }
 
+const iconButton =
+  "flex items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-md transition-all duration-300 hover:bg-white/20 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+
 const FullScreenImageViewPopUP: React.FC<FullScreenImageViewPopUPProps> = ({
   setShowModal,
   src,
   imageArray,
   title,
 }) => {
-  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const images = useMemo(
+    () => Array.from(new Set(imageArray.filter(Boolean))),
+    [imageArray]
+  );
+  const total = images.length;
 
-  // Ensure unique images in the array
-  const uniqueImageArray = Array.from(new Set(imageArray));
+  const [index, setIndex] = useState(() => Math.max(0, images.indexOf(src)));
+  const [loaded, setLoaded] = useState<Record<string, boolean>>({});
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
-  const [currentImageIndex, setCurrentImageIndex] = useState(
-    uniqueImageArray.includes(src) ? uniqueImageArray.indexOf(src) : 0
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const thumbsRef = useRef<HTMLDivElement>(null);
+  const touchX = useRef<number | null>(null);
+
+  const close = useCallback(() => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    setShowModal(false);
+  }, [setShowModal]);
+
+  const next = useCallback(
+    () => setIndex((i) => (i + 1) % total),
+    [total]
+  );
+  const prev = useCallback(
+    () => setIndex((i) => (i - 1 + total) % total),
+    [total]
   );
 
-  const handleKeydown = useCallback(
-    (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setShowModal(false);
-      }
-    },
-    [setShowModal]
-  );
-
+  // Keyboard, scroll lock and focus.
   useEffect(() => {
-    document.addEventListener("keydown", handleKeydown);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.fullscreenElement) close();
+      else if (e.key === "ArrowRight" && total > 1) next();
+      else if (e.key === "ArrowLeft" && total > 1) prev();
+    };
+    const onFullscreen = () => setIsFullscreen(!!document.fullscreenElement);
+
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("fullscreenchange", onFullscreen);
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    // The chat widget iframe uses the maximum z-index, so hide it while open.
+    const chat = document.getElementById("chatbot-iframe");
+    const previousChatVisibility = chat?.style.visibility ?? "";
+    if (chat) chat.style.visibility = "hidden";
 
     return () => {
-      document.removeEventListener("keydown", handleKeydown);
-      document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("fullscreenchange", onFullscreen);
+      document.body.style.overflow = previousOverflow;
+      if (chat) chat.style.visibility = previousChatVisibility;
     };
-  }, [handleKeydown]);
+  }, [close, next, prev, total]);
 
-  const toggleFullscreen = useCallback(() => {
-    const element = document.querySelector(".image-container");
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch((err) => console.error(err));
-    } else {
-      if (element) {
-        element.requestFullscreen().catch((err) => console.error(err));
-      }
-    }
-  }, []);
-
-  const handleFullscreenChange = useCallback(() => {
-    setIsFullscreen(!!document.fullscreenElement);
-  }, []);
-
+  // Keep the active thumbnail in view.
   useEffect(() => {
-    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    const thumb = thumbsRef.current?.children[index] as HTMLElement | undefined;
+    thumb?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }, [index]);
 
-    return () => {
-      document.removeEventListener("fullscreenchange", handleFullscreenChange);
-    };
-  }, [handleFullscreenChange]);
-
-  const handelNext = () => {
-    const nextIndex = (currentImageIndex + 1) % uniqueImageArray.length;
-    setCurrentImageIndex(nextIndex);
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    } else {
+      dialogRef.current?.requestFullscreen?.().catch(() => {});
+    }
   };
 
-  const handelPrev = () => {
-    const prevIndex =
-      (currentImageIndex - 1 + uniqueImageArray.length) %
-      uniqueImageArray.length;
-    setCurrentImageIndex(prevIndex);
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (touchX.current === null || total < 2) return;
+    const dx = e.changedTouches[0].clientX - touchX.current;
+    touchX.current = null;
+    if (Math.abs(dx) > 50) (dx < 0 ? next : prev)();
   };
+
+  if (total === 0) return null;
+
+  const current = images[index];
+  // Render the neighbours too (hidden) so they are already loaded on next/prev.
+  const preload = new Set(
+    total > 1 ? [images[(index + 1) % total], images[(index - 1 + total) % total]] : []
+  );
 
   return (
-    <section
-      className="fixed inset-0 z-50 flex items-center bg-black/80 justify-center backdrop-blur-sm py-5"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) setShowModal(false);
-      }}
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title ? `${title} gallery` : "Image gallery"}
+      className="fixed inset-0 z-[60] flex flex-col bg-[#120d09]/95 backdrop-blur-md animate-fade-in motion-reduce:animate-none"
     >
-      <button
-        className="text-white bg-secondary/70 z-10 rounded-full p-4 rotate-45"
-        onClick={handelPrev}
-      >
-        <PrevBtnIcon />
-      </button>
-      <div className="max-w-[60rem] max-md:px-5 w-full flex justify-center mt-6 -top-5 relative">
-        <button
-          onClick={() => setShowModal(false)}
-          className="z-10 rounded-md p-2 absolute -top-14 -right-10"
-        >
-          <CloseIcon />
-        </button>
-
-        <div
-          className="relative w-full max-w-4xl aspect-[4/2.5] image-container"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <Image
-            src={uniqueImageArray[currentImageIndex]}
-            alt="Full screen view"
-            fill
-            priority={true}
-            className="md:object-cover object-contain cursor-pointer"
-            onClick={toggleFullscreen}
-          />
-          <div className="absolute bottom-0 left-0">
-            <button
-              className="w-full h-full cursor-pointer flex items-end justify-end"
-              onClick={toggleFullscreen}
-            >
-              <span className="p-2 text-2xl bg-tertiary/70 w-max rounded-md">
-                {isFullscreen ? <BsFullscreenExit /> : <BsFullscreen />}
-              </span>
-            </button>
-          </div>
-
-          <div
-            className={`absolute bottom-0 w-fit h-8 left-1/2 transform -translate-x-1/2 flex items-center justify-center gap-2 ${imageArray.length > 3 ? "max-md:hidden" : "block"}`}
-          >
-            {uniqueImageArray.map((image, index) => (
-              <button
-                key={index}
-                className={`w-16 h-1 cursor-pointer ${
-                  index === currentImageIndex ? "bg-white" : "bg-light"
-                }`}
-                onClick={() => setCurrentImageIndex(index)}
-              ></button>
-            ))}
-          </div>
-          <div className="absolute -bottom-12 w-fit  h-8 left-1/2 transform -translate-x-1/2 flex items-center justify-center gap-2">
-            <Heading
-              level={3}
-              className="text-primary capitalize heading3 font-montaga "
-            >
+      {/* Top bar */}
+      <div className="flex items-center justify-between gap-4 px-4 py-3 md:px-8 md:py-5">
+        <div className="min-w-0">
+          {title && (
+            <h3 className="truncate font-montaga text-lg capitalize text-white md:text-2xl">
               {title}
-            </Heading>
-          </div>
+            </h3>
+          )}
+          {total > 1 && (
+            <p className="text-xs tracking-[0.2em] text-white/60 tabular-nums md:text-sm">
+              {String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+            </p>
+          )}
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleFullscreen}
+            aria-label={isFullscreen ? "Exit full screen" : "Full screen"}
+            className={`${iconButton} h-10 w-10 max-md:hidden`}
+          >
+            {isFullscreen ? <BsFullscreenExit /> : <BsFullscreen />}
+          </button>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={close}
+            aria-label="Close gallery"
+            className={`${iconButton} h-10 w-10 text-2xl hover:bg-primary`}
+          >
+            <IoClose />
+          </button>
         </div>
       </div>
-      <button
-        className="text-white bg-secondary/70 z-10 rounded-full p-4 rotate-[-45deg]"
-        onClick={handelNext}
+
+      {/* Stage */}
+      <div
+        className="relative flex-1 min-h-0 px-2 md:px-24"
+        onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+        onTouchEnd={onTouchEnd}
       >
-        <NextBtnIcon />
-      </button>
-    </section>
+        <div className="relative h-full w-full select-none">
+          {!loaded[current] && (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <span className="h-10 w-10 animate-spin rounded-full border-2 border-white/20 border-t-primary" />
+            </div>
+          )}
+          {images.map((image) =>
+            image === current || preload.has(image) ? (
+              <Image
+                key={image}
+                src={image}
+                alt={title ? `${title} photo` : "Gallery photo"}
+                fill
+                sizes="100vw"
+                quality={80}
+                onLoad={() => setLoaded((l) => (l[image] ? l : { ...l, [image]: true }))}
+                className={`object-contain transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none ${
+                  image === current && loaded[image]
+                    ? "opacity-100 scale-100"
+                    : "opacity-0 scale-[0.98]"
+                }`}
+              />
+            ) : null
+          )}
+        </div>
+
+        {total > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={prev}
+              aria-label="Previous image"
+              className={`${iconButton} absolute left-3 top-1/2 h-11 w-11 -translate-y-1/2 text-2xl md:left-8 md:h-14 md:w-14 md:text-3xl hover:bg-primary`}
+            >
+              <FiChevronLeft />
+            </button>
+            <button
+              type="button"
+              onClick={next}
+              aria-label="Next image"
+              className={`${iconButton} absolute right-3 top-1/2 h-11 w-11 -translate-y-1/2 text-2xl md:right-8 md:h-14 md:w-14 md:text-3xl hover:bg-primary`}
+            >
+              <FiChevronRight />
+            </button>
+          </>
+        )}
+      </div>
+
+      {/* Thumbnails */}
+      {total > 1 && (
+        <div className="px-4 py-4 md:py-6">
+          <div
+            ref={thumbsRef}
+            className="mx-auto flex max-w-5xl gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-center md:gap-3"
+          >
+            {images.map((image, i) => (
+              <button
+                key={image}
+                type="button"
+                onClick={() => setIndex(i)}
+                aria-label={`Show image ${i + 1}`}
+                aria-current={i === index}
+                className={`relative h-14 w-20 shrink-0 overflow-hidden rounded-md transition-all duration-300 md:h-16 md:w-24 ${
+                  i === index
+                    ? "ring-2 ring-primary ring-offset-2 ring-offset-[#120d09] opacity-100"
+                    : "opacity-50 hover:opacity-90"
+                }`}
+              >
+                <Image src={image} alt="" fill sizes="96px" className="object-cover" />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
 

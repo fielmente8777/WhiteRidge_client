@@ -32,7 +32,7 @@ const TwoColGridCard: React.FC<TwoColGridCardProps> = ({
         <div
           className={`col-span-1 mb-5 w-full h-full ${index % 2 === 0 ? "order-1 max-md:mt-4" : "order-2 max-md:mb-4"}`}
         >
-          <ThumbsCardsSlider images={images} index={index} />
+          <ThumbsCardsSlider images={images} index={index} title={title} />
         </div>
         <div
           className={` flex flex-col  lg:gap-12 gap-5 col-span-1 md:max-width  ${index % 2 === 0 ? "order-2" : "order-1"}`}
