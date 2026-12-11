@@ -17,9 +17,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "White Ridge Hotel | Luxury Stay in Dharamshala, HP",
   description: "Timeless, serene, tranquil — White Ridge Hotel offers scenic mountain views, modern comfort & warm hospitality in Dharamshala. Book your stay today.",
-  metadataBase: new URL("https://www.whiteridgehotels.com/"),
+  metadataBase: new URL("https://www.whiteridgehotel.com/"),
   alternates: {
-    canonical: "https://www.whiteridgehotels.com/",
+    canonical: "https://www.whiteridgehotel.com/",
   },
   openGraph: {
     title: "White Ridge Hotel | Luxury Stay in Dharamshala, HP",

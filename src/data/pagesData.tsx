@@ -6,7 +6,6 @@ import {
   PhoneIcon,
   Location,
 } from "../icons/icons";
-import { contactImages } from "./links";
 export const homePageData = {
   bannerData: {
     title: "Timeless • Serene • Tranquil",
@@ -69,14 +68,6 @@ export const homePageData = {
         src: "/images/amenities/2.jpg",
         color: "#FAE3AF",
       },
-      // {
-      //   icon: "/Wi-Fi.png",
-      //   title: "Free Wi-Fi",
-      //   description:
-      //     "Stay connected throughout your stay with our fast and reliable complimentary Wi-Fi service.",
-      //   src: "https://eazotel-client-webp-image.s3.ap-south-1.amazonaws.com/Images-ORA-Lakeview-Finalised/medium.webp",
-      //   color: "#D8D6D7",
-      // },
       {
         icon: "/restaurant.png",
         title: "Multi-Cuisine Restaurant",
@@ -226,15 +217,6 @@ export const homePageData = {
           "/images/activities/walk4.jpg",
         ],
       },
-      // {
-      //   title: "Cricket Stadium, Dharamshala",
-      //   description:
-      //     "The scenic Dharamshala Cricket Stadium, known for its breathtaking Himalayan backdrop, is a must-visit attraction located nearby. It offers a unique blend of sports and natural beauty, making it a favorite spot for cricket fans and tourists alike.",
-      //   images: [
-      //     "https://eazotel-client-webp-image.s3.ap-south-1.amazonaws.com/white-ridge/doathotel/sl21.webp",
-      //     "https://eazotel-client-webp-image.s3.ap-south-1.amazonaws.com/white-ridge/doathotel/sl22.webp",
-      //   ],
-      // },
     ],
   },
   connectivity: {
@@ -324,8 +306,6 @@ export const aboutPageData = {
     description:
       "Nestled in the tranquil hills of Dharamshala, White Ridge offers a perfect blend of relaxation and adventure.",
     src: "/images/about/bn.jpg",
-    videoSrc:
-      "https://eazotel-client-webp-image.s3.ap-south-1.amazonaws.com/white-ridge/im19.webp",
   },
   section2: {
     title: "Welcome Abode: About White Ridge",
@@ -345,7 +325,6 @@ export const roomsPageData = {
     title: "Stay in the Heart of Dharamshala",
     description:
       "We're proud of the relationships we've built over the years and the trust our guests have in us. Whether you’re here for a family vacation, a business conference, or just passing through, we’re excited to welcome you to experience the magic of this place. It’s not just a stay; it’s a memory in the making.",
-    // src: "https://eazotel-client-webp-image.s3.ap-south-1.amazonaws.com/white-ridge/im18.webp",
   },
   roomcard: [
     {
@@ -354,10 +333,6 @@ export const roomsPageData = {
         "Wake up to breathtaking panoramic views of the lush valleys, offering the perfect blend of comfort and peace in our spacious Deluxe Premium Valley View Room.",
       price: "₹4500/Day",
       images: [
-        // {
-        //   src: "https://eazotel-client-webp-image.s3.ap-south-1.amazonaws.com/white-ridge/Valley+View/IMG_8273+copy.webp",
-        //   alt: "dsdsd",
-        // },
         {
           src: "/images/rooms/valley.jpg",
           alt: "dsdsd",
@@ -378,10 +353,6 @@ export const roomsPageData = {
           src: "/images/rooms/valley5.jpg",
           alt: "dsdsd",
         },
-        // {
-        //   src: "https://eazotel-client-webp-image.s3.ap-south-1.amazonaws.com/white-ridge/Valley+View/IMG_8270+copy.webp",
-        //   alt: "dsdsd",
-        // },
 
         {
           src: "/images/rooms/valley6.jpg",
@@ -445,10 +416,6 @@ export const roomsPageData = {
           src: "/images/rooms/suite.jpg",
           alt: "dsdsd",
         },
-        // {
-        //   src: "https://eazotel-client-webp-image.s3.ap-south-1.amazonaws.com/white-ridge/Executive+Suit/IMG_8310+copy.webp",
-        //   alt: "dsdsd",
-        // },
         {
           src: "/images/rooms/suite2.jpg",
           alt: "dsdsd",
@@ -461,10 +428,6 @@ export const roomsPageData = {
           src: "/images/rooms/suite4.jpg",
           alt: "dsdsd",
         },
-        // {
-        //   src: "https://eazotel-client-webp-image.s3.ap-south-1.amazonaws.com/white-ridge/Executive+Suit/IMG_8315+copy.webp",
-        //   alt: "dsdsd",
-        // },
         {
           src: "/images/rooms/suite5.jpg",
           alt: "dsdsd",
@@ -473,10 +436,6 @@ export const roomsPageData = {
           src: "/images/rooms/suite6.jpg",
           alt: "dsdsd",
         },
-        // {
-        //   src: "https://eazotel-client-webp-image.s3.ap-south-1.amazonaws.com/white-ridge/Executive+Suit/IMG_8315+copy.webp",
-        //   alt: "dsdsd",
-        // },
         {
           src: "/images/rooms/suite7.jpg",
           alt: "dsdsd",
@@ -586,7 +545,6 @@ export const contactPageData = {
   reachUsDate: {
     title: "Reach us anytime",
     description: "Fill out the form below, and we’ll get back to you shortly.",
-    src: contactImages + "/img1.webp",
     items: [
       {
         icon: <Location />,
@@ -619,12 +577,12 @@ export const contactPageData = {
         title: "Email",
         links: [
           {
-            label: "info@whiteridgehotels.com",
-            href: "mailto:info@whiteridgehotels.com",
+            label: "info@whiteridgehotel.com",
+            href: "mailto:info@whiteridgehotel.com",
           },
           {
-            label: "marketing@whiteridgehotels.com",
-            href: "mailto:marketing@whiteridgehotels.com",
+            label: "marketing@whiteridgehotel.com",
+            href: "mailto:marketing@whiteridgehotel.com",
           },
         ],
       },
@@ -731,7 +689,7 @@ export const policyPagesData = {
       {
         title: "ROOMS FOR DISABLED GUESTS",
         desc: [
-          "A number of hotels offer modified facilities for use by Guests with disabilities. As needs do vary, Guests are requested to check with the hotel on info@whiteridgehotels.com",
+          "A number of hotels offer modified facilities for use by Guests with disabilities. As needs do vary, Guests are requested to check with the hotel on info@whiteridgehotel.com",
         ],
       },
       {
@@ -856,7 +814,7 @@ export const policyPagesData = {
       'White Ridge Hotel ("we", "us", "our") provides the information set out on the www.whiteridgehotel.com website (the "Website") solely for information purposes.',
       "Your use of the Website is governed by this Privacy Policy and our Disclaimer. Any room reservation you make with us shall additionally be subject to our Terms and Conditions, as well as the terms of our room booking operator.",
       "By using any part of the Website and/or submitting any information to us through the Website, you agree to the terms set forth in our Disclaimer and this Privacy Policy, and you agree that any of your personal data obtained through the Website may be processed in accordance with our Privacy Policy.",
-      "If you have any questions regarding these documents, please contact us via info@whiteridgehotels.com.",
+      "If you have any questions regarding these documents, please contact us via info@whiteridgehotel.com.",
     ],
     data: [
       {
@@ -887,7 +845,7 @@ export const policyPagesData = {
         desc: [
           "When you contact us (via mail, e-mail, telephone, fax or Website) or make a reservation, we may collect your contact details to assist and communicate with you.",
           "We may use your contact information to send newsletters and inform you of products and services.",
-          "If you no longer wish to receive our newsletter or marketing, you may notify us at info@whiteridgehotels.com.",
+          "If you no longer wish to receive our newsletter or marketing, you may notify us at info@whiteridgehotel.com.",
           "We will only send marketing emails if you have explicitly opted in.",
         ],
       },
@@ -926,7 +884,7 @@ export const policyPagesData = {
         title: "ACCESS AND MODIFICATION OF YOUR PERSONAL DATA",
         desc: [
           "You may request access to or changes to your personal data at any time.",
-          "Contact us at info@whiteridgehotels.com for any such requests.",
+          "Contact us at info@whiteridgehotel.com for any such requests.",
           "For data handled by our Booking Partner or Payment Gateway, you should contact them directly.",
         ],
       },

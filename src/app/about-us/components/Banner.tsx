@@ -13,7 +13,6 @@ const Banner = ({
   title: string;
   description: string;
   src: string;
-  videoSrc: string;
 }) => {
   return (
     <SectionWithContainer sectionClassName="bg-bgClr ">

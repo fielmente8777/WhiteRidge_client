@@ -4,7 +4,6 @@ import Link from "next/link";
 interface Props {
   title: string;
   description: string;
-  src: string;
   items: {
     title: string;
     icon: React.ReactNode;

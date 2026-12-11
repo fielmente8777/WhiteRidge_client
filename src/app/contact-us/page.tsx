@@ -7,9 +7,9 @@ import { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Contact Us | White Ridge Hotel Dharamshala",
   description: "Get in touch with White Ridge Hotel for bookings & inquiries. Located in Sidhpur, Dharamshala, Himachal Pradesh. Call, WhatsApp or visit us.",
-  metadataBase: new URL("https://www.whiteridgehotels.com/contact-us"),
+  metadataBase: new URL("https://www.whiteridgehotel.com/contact-us"),
   alternates: {
-    canonical: "https://www.whiteridgehotels.com/contact-us",
+    canonical: "https://www.whiteridgehotel.com/contact-us",
   },
   openGraph: {
     title: "Contact Us | White Ridge Hotel Dharamshala",

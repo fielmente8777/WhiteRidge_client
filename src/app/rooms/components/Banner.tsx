@@ -1,6 +1,5 @@
 import { Heading, Paragraph, SectionWithContainer } from "@/components";
 import { WhiteMountIcon } from "@/icons/icons";
-import Image from "next/image";
 
 interface BannerProps {
   title: string;

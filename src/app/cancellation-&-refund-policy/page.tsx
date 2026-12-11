@@ -6,9 +6,9 @@ import { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Cancellation & Refund Policy | White Ridge Hotel",
   description: "Review White Ridge Hotel's cancellation and refund guidelines before booking your stay in Dharamshala, Himachal Pradesh.",
-  metadataBase: new URL("https://www.whiteridgehotels.com/cancellation-and-refund-policy"),
+  metadataBase: new URL("https://www.whiteridgehotel.com/cancellation-and-refund-policy"),
   alternates: {
-    canonical: "https://www.whiteridgehotels.com/cancellation-and-refund-policy",
+    canonical: "https://www.whiteridgehotel.com/cancellation-and-refund-policy",
   },
   openGraph: {
     title: "Cancellation & Refund Policy | White Ridge Hotel",

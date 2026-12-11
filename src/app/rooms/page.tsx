@@ -7,9 +7,9 @@ import { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Rooms & Suites | White Ridge Hotel Dharamshala",
   description: "Choose from Valley View, Mount View, Executive Suite & Standard rooms — all with AC, mini-bar & scenic views. Starting from ₹3,500/night.",
-  metadataBase: new URL("https://www.whiteridgehotels.com/rooms"),
+  metadataBase: new URL("https://www.whiteridgehotel.com/rooms"),
   alternates: {
-    canonical: "https://www.whiteridgehotels.com/rooms",
+    canonical: "https://www.whiteridgehotel.com/rooms",
   },
   openGraph: {
     title: "Rooms & Suites | White Ridge Hotel Dharamshala",

@@ -7,9 +7,9 @@ import React from "react";
 export const metadata: Metadata = {
   title: "Privacy Policy | White Ridge Hotel",
   description: "Read White Ridge Hotel's privacy policy and terms & conditions covering data protection, bookings, cancellations, and guest guidelines.",
-  metadataBase: new URL("https://www.whiteridgehotels.com/privacy-policy"),
+  metadataBase: new URL("https://www.whiteridgehotel.com/privacy-policy"),
   alternates: {
-    canonical: "https://www.whiteridgehotels.com/privacy-policy",
+    canonical: "https://www.whiteridgehotel.com/privacy-policy",
   },
   openGraph: {
     title: "Privacy Policy | White Ridge Hotel",

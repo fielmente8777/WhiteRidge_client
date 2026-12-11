@@ -6,9 +6,9 @@ import { Metadata } from "next";
 export const metadata: Metadata = {
   title: "About Us | White Ridge Hotel Dharamshala",
   description: "Established in 2016, White Ridge Hotel blends authentic Himachali hospitality with modern comfort. Discover our story in the hills of Dharamshala.",
-  metadataBase: new URL("https://www.whiteridgehotels.com/about-us"),
+  metadataBase: new URL("https://www.whiteridgehotel.com/about-us"),
   alternates: {
-    canonical: "https://www.whiteridgehotels.com/about-us",
+    canonical: "https://www.whiteridgehotel.com/about-us",
   },
   openGraph: {
     title: "About Us | White Ridge Hotel Dharamshala",
